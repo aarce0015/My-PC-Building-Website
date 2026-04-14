@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ArcePC | Custom PC Builds</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #060810;
+      --bg2: #080c14;
+      --cyan: #00f5ff;
+      --pink: #ff006e;
+      --purple: #7b00ff;
+      --green: #00ff88;
+      --white: #e8f0ff;
+      --mid: #4a5570;
+      --card-bg: #0c1220;
+      --border: rgba(0,245,255,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.07) 2px,
+        rgba(0,0,0,0.07) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 5vw;
+      background: rgba(6,8,16,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      text-decoration: none;
+      text-shadow: 0 0 20px var(--cyan), 0 0 40px var(--cyan);
+    }
+    .logo span { color: var(--cyan); }
+
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      color: var(--mid);
+      text-transform: uppercase;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 5vw;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 60% 50%, rgba(0,245,255,0.06) 0%, transparent 60%),
+                  radial-gradient(ellipse at 10% 80%, rgba(123,0,255,0.08) 0%, transparent 50%),
+                  var(--bg);
+    }
+
+    /* grid floor */
+    #hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40%;
+      background:
+        linear-gradient(transparent, rgba(0,245,255,0.04)),
+        repeating-linear-gradient(90deg, rgba(0,245,255,0.06) 0px, transparent 1px, transparent 60px, rgba(0,245,255,0.06) 61px),
+        repeating-linear-gradient(0deg, rgba(0,245,255,0.06) 0px, transparent 1px, transparent 60px, rgba(0,245,255,0.06) 61px);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      max-width: 700px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 1s ease both;
+    }
+
+    .hero-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 30px;
+      height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.4rem;
+      text-transform: uppercase;
+    }
+
+    .glitch {
+      position: relative;
+      color: var(--white);
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+    }
+    .glitch::before {
+      color: var(--cyan);
+      text-shadow: -2px 0 var(--cyan);
+      animation: glitch1 3s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+    .glitch::after {
+      color: var(--pink);
+      text-shadow: 2px 0 var(--pink);
+      animation: glitch2 3s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      92% { transform: translate(-3px, 1px); opacity: 1; }
+      95% { transform: translate(3px, -1px); opacity: 1; }
+      98% { transform: translate(0); opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      93% { transform: translate(3px, 2px); opacity: 1; }
+      96% { transform: translate(-3px, -2px); opacity: 1; }
+      99% { transform: translate(0); opacity: 0; }
+    }
+
+    .accent-cyan { color: var(--cyan); text-shadow: 0 0 30px var(--cyan); }
+    .accent-pink { color: var(--pink); text-shadow: 0 0 30px var(--pink); }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: #8090b0;
+      line-height: 1.7;
+      max-width: 480px;
+      margin-bottom: 2.6rem;
+      letter-spacing: 0.02em;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.22s;
+      position: relative;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--bg);
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .btn-primary:hover {
+      background: var(--white);
+      box-shadow: 0 0 30px var(--cyan);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      margin-left: 1rem;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+    .btn-outline:hover {
+      background: rgba(0,245,255,0.1);
+      box-shadow: 0 0 20px rgba(0,245,255,0.3);
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 5vw; }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--cyan);
+      opacity: 0.4;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: #607080;
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: 3rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── BUILDS ── */
+    #builds {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .build-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,245,255,0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .build-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--pink));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .build-card:hover {
+      border-color: rgba(0,245,255,0.4);
+      box-shadow: 0 0 30px rgba(0,245,255,0.08), 0 0 60px rgba(123,0,255,0.05);
+    }
+    .build-card:hover::before { opacity: 1; }
+
+    .build-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #0a1020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .build-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(0,245,255,0.05), transparent 70%);
+    }
+    .build-img svg { width: 48px; height: 48px; stroke: rgba(0,245,255,0.3); }
+
+    .build-info { padding: 1.1rem 1.3rem 1.3rem; }
+    .build-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.3rem;
+    }
+    .build-info h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .build-info p {
+      font-size: 0.85rem;
+      color: var(--mid);
+      line-height: 1.5;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 4rem;
+    }
+
+    .about-text { flex: 1 1 340px; }
+    .about-text p {
+      font-size: 1rem;
+      color: #8090aa;
+      line-height: 1.8;
+      font-weight: 300;
+      margin-bottom: 1.1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .about-stats {
+      flex: 0 0 260px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stat {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+    }
+    .stat-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 20px var(--cyan);
+    }
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--mid);
+      margin-top: 0.3rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── QUOTE ── */
+    #quote {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+
+    .form-wrapper {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 4px;
+      padding: 2.5rem;
+      max-width: 700px;
+      position: relative;
+      overflow: hidden;
+    }
+    .form-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--pink));
+    }
+
+    .form-wrapper p {
+      font-size: 0.95rem;
+      color: #607080;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    .google-form-embed {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 2px;
+      filter: invert(1) hue-rotate(180deg);
+      opacity: 0.9;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.2rem;
+      max-width: 720px;
+    }
+
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,245,255,0.1);
+      border-radius: 4px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .contact-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0,245,255,0.1);
+    }
+    .contact-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .contact-card:hover::after { opacity: 1; }
+
+    .contact-card-icon {
+      width: 36px; height: 36px;
+      background: rgba(0,245,255,0.08);
+      border: 1px solid rgba(0,245,255,0.2);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .contact-card-icon svg { width: 16px; height: 16px; stroke: var(--cyan); }
+
+    .contact-card h4 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 0.4rem;
+    }
+    .contact-card p, .contact-card a {
+      font-size: 0.88rem;
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 400;
+    }
+    .contact-card a:hover { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem 5vw;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--mid);
+    }
+    footer span { color: var(--cyan); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* cursor glow */
+    .cursor-glow {
+      position: fixed;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,245,255,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9998;
+      transition: opacity 0.3s;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .btn-outline { display: none; }
+      #about { flex-direction: column; }
+      .about-stats { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#hero">Arce<span>PC</span></a>
+  <ul class="nav-links">
+    <li><a href="#builds">// Builds</a></li>
+    <li><a href="#about">// About</a></li>
+    <li><a href="#quote">// Quote</a></li>
+    <li><a href="#contact">// Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">System Online · ArcePC · RCPC</div>
+    <h1>
+      <span class="glitch" data-text="CUSTOM">CUSTOM</span><br/>
+      <span class="accent-cyan">PC</span> <span class="accent-pink">BUILDS</span>
+    </h1>
+    <p class="hero-sub">
+      High-performance custom computers engineered for dominance.
+      Every component hand-selected. Every build stress-tested.
+      Zero compromises.
+    </p>
+    <a class="btn btn-primary" href="#quote">Get a Quote</a>
+    <a class="btn btn-outline" href="#builds">View Builds</a>
+  </div>
+</section>
+
+<!-- BUILDS -->
+<section id="builds">
+  <div class="reveal">
+    <p class="section-label">Portfolio</p>
+    <h2 class="section-title">Our Builds</h2>
+    <p class="section-sub">Each machine is a custom-engineered piece of hardware. No two are the same.</p>
+  </div>
+
+  <div class="gallery-grid reveal">
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-001</div>
+        <h3>Gaming Beast</h3>
+        <p>RTX 4080 · i9-14900K · 64GB DDR5</p>
+      </div>
+    </div>
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-002</div>
+        <h3>Creator Rig</h3>
+        <p>RTX 4070 Ti · R9 7950X · 128GB</p>
+      </div>
+    </div>
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-003</div>
+        <h3>Budget Warrior</h3>
+        <p>RX 7600 · R5 7600X · 32GB DDR5</p>
+      </div>
+    </div>
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-004</div>
+        <h3>Workstation Pro</h3>
+        <p>RTX 4090 · Threadripper · 256GB ECC</p>
+      </div>
+    </div>
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-005</div>
+        <h3>RGB Showpiece</h3>
+        <p>RTX 4070 S · i7-14700K · 32GB</p>
+      </div>
+    </div>
+    <div class="build-card">
+      <div class="build-img">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+      </div>
+      <div class="build-info">
+        <div class="build-num">// BUILD-006</div>
+        <h3>Compact ITX</h3>
+        <p>RTX 4060 · R5 7600 · 32GB · Mini</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text reveal">
+    <p class="section-label">About</p>
+    <h2 class="section-title">Who is ArcePC?</h2>
+    <p>Hi, I'm the founder of ArcePC (RCPC) — a dedicated PC builder with years of hands-on experience crafting custom machines for gamers, creators, and professionals.</p>
+    <p>I started building PCs because I love the craft — selecting the right components, optimising airflow, routing cables clean. Every build I deliver is engineered to perform at its peak.</p>
+    <p>Whether you need a competitive esports machine, a powerhouse workstation, or your first ever custom build — I'll make it happen.</p>
+  </div>
+  <div class="about-stats reveal">
+    <div class="stat">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Builds Done</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Custom</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5★</div>
+      <div class="stat-label">Rated</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">Fast</div>
+      <div class="stat-label">Turnaround</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section id="quote">
+  <div class="reveal">
+    <p class="section-label">Get Started</p>
+    <h2 class="section-title">Request a Quote</h2>
+    <p class="section-sub">Tell me your budget and use case — I'll engineer the perfect build for you.</p>
+  </div>
+  <div class="form-wrapper reveal">
+    <p>Fill in your requirements below. I'll get back to you with a full parts list and price breakdown.</p>
+    <!--
+      REPLACE the src with your actual Google Form embed link.
+      Google Forms → Send → Embed → copy the src URL.
+      The CSS filter:invert gives it a dark theme to match the site.
+    -->
+    <iframe
+      class="google-form-embed"
+      src="https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?embedded=true"
+      title="ArcePC Quote Request">
+    </iframe>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label reveal">Contact</p>
+  <h2 class="section-title reveal">Reach Out</h2>
+  <p class="section-sub reveal">Questions before filling out the form? Hit me up directly.</p>
+
+  <div class="contact-grid reveal">
+    <div class="contact-card">
+      <div class="contact-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/>
+        </svg>
+      </div>
+      <h4>Email</h4>
+      <a href="mailto:hello@arcepc.com">hello@arcepc.com</a>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 4.09 5.18 2 2 0 0 1 6.06 3h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L10.09 10a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 24 16.92z"/>
+        </svg>
+      </div>
+      <h4>Phone</h4>
+      <a href="tel:+10000000000">+1 (000) 000-0000</a>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2H3v16h5l4 4 4-4h5V2z"/>
+        </svg>
+      </div>
+      <h4>Discord</h4>
+      <p>ArcePC#0000</p>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 4.01c-1 .49-1.98.689-3 .99-1.121-1.265-2.783-1.335-4.38-.737S11.977 6.323 12 8v1c-3.245.083-6.135-1.395-8-4 0 0-4.182 7.433 4 11-1.872 1.247-3.739 2.088-6 2 3.308 1.803 6.913 2.423 10.034 1.517 3.58-1.04 6.522-3.723 7.651-7.742a13.84 13.84 0 0 0 .497-3.753C20.18 7.773 21.692 5.25 22 4.009z"/>
+        </svg>
+      </div>
+      <h4>Twitter / X</h4>
+      <a href="https://twitter.com/arcepc" target="_blank">@ArcePC</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 <span>ArcePC</span> · RCPC · All systems operational
+</footer>
+
+<script>
+  // Cursor glow
+  const glow = document.getElementById('cursorGlow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
